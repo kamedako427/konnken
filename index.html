@@ -18,6 +18,9 @@
             flex-direction: column;
         }
         .nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
             position: fixed;
             bottom: 0;
             width: 100%;
@@ -145,6 +148,18 @@
         .input-group button:hover:enabled {
             background-color: #004d40;
         }
+        
+            #arrow {
+                display: block;
+                width:123px;
+                margin-top:-120px;
+                transition:0.3s;
+                opacity:0;
+            }
+
+            #arrow:hover{
+                transform: translate(0, 10%);
+            }
     </style>
     <script src="https://static.line-scdn.net/liff/edge/2.1/sdk.js"></script>
     <script>
@@ -206,8 +221,13 @@
     </div>
     <div class="nav">
         <button onclick="showPage('page1')">チャート</button>
-        <button onclick="showPage('page2')">口座</button>
+        <div id="container">
+            <img id="arrow" src="./img/arrow.png" alt="arrow">
+            <button onclick="showPage('page2')">口座</button>
+        </div>
+
     </div>
+
 
     <script>
         let balance = 0;
@@ -215,11 +235,22 @@
         let totalWithdraw = 0;
         let step = 0;
         let requiredDepositAmount = 50000; // 初期の入金額
+        let visible = true;
+        let arrowInterval = null;
 
         function showPage(pageId) {
             const pages = document.querySelectorAll('.container');
             pages.forEach(page => page.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
+
+            const arrow = document.getElementById('arrow');
+            if (pageId === 'page2') {
+                if (arrowInterval !== null) {
+                    clearInterval(arrowInterval);
+                    arrowInterval = null;
+                }
+                arrow.style.opacity = '0';
+            }
         }
 
         function confirmDeposit() {
@@ -344,6 +375,7 @@ function startChart(depositAmount) {
                 disableWithdrawButton();
             } else if (step === 2) {
                 setTimeout(() => {
+                    arrow(); // Start arrow animation
                     instructionMessage.innerText = "口座から150,000円を出金してください。";
                     disableDepositButton();
                 }, 500);
@@ -355,6 +387,7 @@ function startChart(depositAmount) {
                 }, 500);
             } else if (step === 4) {
                 setTimeout(() => {
+                    arrow(); // Start arrow animation
                     instructionMessage.innerText = "口座から1,000,000円を出金してください。";
                     disableDepositButton();
                 }, 500);
@@ -372,7 +405,7 @@ function startChart(depositAmount) {
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            showPage('page1');
+            showPage('page2');
             nextStep(); // Start the first step
         });
         // ===== ローソク足データ生成 =====
@@ -412,6 +445,24 @@ function generateCandles(count, startPrice, minFinalClose = null) {
     }
 
     return candles;
+}
+function arrow(){
+    const arrow = document.getElementById("arrow");
+    if (arrowInterval !== null) {
+        clearInterval(arrowInterval);
+    }
+    visible = true;
+    arrow.style.opacity = '1';
+
+    arrowInterval = setInterval(() => {
+        visible = !visible;
+
+        if (visible) {
+            arrow.style.opacity = '1';
+        } else {
+            arrow.style.opacity = '0';
+        }
+    }, 500);
 }
 // ===== 描画 =====
 function drawCandlestickAnimated(candles) {
