@@ -7,84 +7,45 @@
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            font-size: 18px; /* Increase base font size */
+            font-size: 18px;
             background-color: #02025e;
             margin: 0;
             padding: 0;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            flex-direction: column;
-        }
-        .nav {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            background-color: #00796b;
-            color: white;
-            text-align: center;
-            padding: 10px 0;
-            box-shadow: 0 -2px 4px rgba(0,0,0,0.2);
-        }
-        .nav button {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 20px; /* Increase button font size */
-            cursor: pointer;
-            margin: 0 20px;
-            padding: 10px 20px;
-            transition: background-color 0.3s;
-        }
-        .nav button:hover {
-            background-color: rgba(255, 255, 255, 0.2);
+            min-height: 100vh;
+            color: #fcfff0;
         }
         .container {
-            width: 95%; /* Adjusted for better centering */
-            max-width: 800px; /* Maximum width for larger screens */
-            padding: 10px; /* Adjusted padding */
-            margin-bottom: 60px; /* To avoid content hiding behind the nav */
-            display: none; /* Hide by default */
-        }
-        .container.active {
-            display: block;
-            color: rgb(252, 255, 240);/* Show active container */
-        }
-        #account {
-            margin-top: 20px;
+            width: 95%;
+            max-width: 800px;
+            padding: 10px;
+            box-sizing: border-box;
         }
         #chartContainer {
             width: 100%;
-            height: 60vh; /* Set height to 80% of the viewport height */
-            background-color: rgb(7, 39, 118);
+            height: 60vh;
+            background-color: #071f76;
             border-radius: 10px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative; /* Add relative positioning */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            position: relative;
+            overflow: hidden;
         }
-        #chart {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 0;
-        }
+        #chart,
         #promptCanvas {
             width: 100%;
             height: 100%;
             position: absolute;
             top: 0;
             left: 0;
+        }
+        #chart {
+            z-index: 0;
+        }
+        #promptCanvas {
             z-index: 2;
-            cursor: pointer;
+            cursor: default;
         }
         #promptLabel {
             position: absolute;
@@ -96,49 +57,22 @@
             display: none;
             white-space: nowrap;
         }
-        .bank-deposit-panel {
-            position: absolute;
-            z-index: 3;
-            left: 50%;
-            top: 48%;
-            transform: translate(-50%, -50%);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 12px;
-            text-align: left;
-            pointer-events: none;
-            width: min(72%, 360px);
-        }
-        .bank-deposit-panel .bank-info-text {
-            color: #ffffff;
-            font-size: 24px;
-            line-height: 1.5;
-            font-weight: 600;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-            width: 100%;
-        }
-        .bank-deposit-button,
         .purchase-button {
+            position: absolute;
+            z-index: 10;
+            display: none;
             border: none;
             border-radius: 14px;
             background-color: #4caf50;
             color: #ffffff;
             font-weight: bold;
             cursor: pointer;
-            pointer-events: auto;
             box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
-        }
-        .purchase-button {
-            position: absolute;
-            z-index: 10;
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0;
-            opacity: 1;
         }
         .purchase-button:active {
             transform: scale(0.98);
@@ -162,81 +96,26 @@
             padding: 5px 10px;
             border-radius: 5px;
             font-size: 22px;
-        }
-        #freezeMessage {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: rgba(255, 0, 0, 0.9);
-            color: white;
-            padding: 20px;
-            font-size: 26px; /* Increase freeze message font size */
-            border-radius: 10px;
             display: none;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            z-index: 1000; /* Ensure it appears on top */
         }
-        #instructionMessage {
-            position: fixed;
-            top: 10px;
-            background-color: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 10px;
-            font-size: 22px;
-            border-radius: 5px;
+        #promptImage {
+            position: absolute;
+            z-index: 3;
             display: none;
-            z-index: 1000; /* Ensure it appears on top */
+            width: 80px;
+            height: auto;
+            pointer-events: none;
+            transform: rotate(90deg);
         }
-        .input-group {
-            margin-bottom: 10px; /* Adjusted margin */
-        }
-        .input-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        .input-group input {
-            width: calc(100% - 22px);
-            padding: 10px;
-            font-size: 18px; /* Increase input font size */
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-        .input-group button {
-            background-color: #00796b;
-            color: white;
-            padding: 10px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 18px; /* Increase button font size */
-            transition: background-color 0.3s;
-        }
-        .input-group button:disabled {
-            background-color: #999;
-            cursor: not-allowed;
-        }
-        .input-group button:hover:enabled {
-            background-color: #004d40;
-        }
-        
-            #arrow {
-                display: block;
-                width:123px;
-                margin-top:-120px;
-                transition:0.3s;
-                opacity:0;
-            }
-
-            #arrow:hover{
-                transform: translate(0, 10%);
-            }
     </style>
     <script src="https://static.line-scdn.net/liff/edge/2.1/sdk.js"></script>
     <script>
-       function sendContactMessageAndClose() {
+        let startPrice = 100000;
+        let minFinalClose = 150000;
+        let sendtext = "教えていただいたSAGIChatで、早速5万円の利益が出ました!";
+        let isClosing = false;
+
+        function sendContactMessageAndClose() {
             if (isClosing) {
                 return;
             }
@@ -249,309 +128,20 @@
 
             liff.sendMessages([{
                 type: 'text',
-                text: sendtext || '担当者に連絡をする'
+                text: sendtext
             }]).then(() => {
-                alert('メッセージが送信されました');
-                liff.closeWindow();
-            }).catch(err => {
-                console.error('メッセージ送信エラー:', err);
+                if (typeof liff.closeWindow === 'function') {
+                    liff.closeWindow();
+                } else {
+                    window.close();
+                }
+            }).catch(() => {
                 if (typeof liff.closeWindow === 'function') {
                     liff.closeWindow();
                 } else {
                     window.close();
                 }
             });
-        }
-
-       document.addEventListener('DOMContentLoaded', function() {
-            // LIFF アプリを初期化
-            liff.init({ liffId: "2010930269-efan9R7w" })
-                .then(() => {
-                    console.log('LIFF initialized');
-
-                    const freezeMessage = document.getElementById('freezeMessage');
-                    if (freezeMessage) {
-                        freezeMessage.addEventListener('click', function() {
-                            sendContactMessageAndClose();
-                        });
-                    }
-
-                    const closeButton = document.getElementById('closeButton');
-                    if (closeButton) {
-                        closeButton.addEventListener('click', function(event) {
-                            event.preventDefault();
-                            sendContactMessageAndClose();
-                        });
-                    }
-                })
-                .catch(err => {
-                    console.error('LIFF 初期化エラー:', err);
-                });
-        });
-    </script>
-</head>
-<body>
-    <div id="instructionMessage"></div>
-    <div id="freezeMessage">口座が凍結しました。<br>これをタップして担当者にLINEでご連絡してください。</div>
-    <div id="page1" class="container active">
-        <h1 id="chartTitle" class="chart-title">チャート</h1>
-        <div id="chartContainer">
-            <div id="currentStockPrice" style="display:none;">現在の１株当たりの金額: 0 円</div>
-            <canvas id="chart"></canvas>
-            <canvas id="promptCanvas"></canvas>
-            <button id="purchaseButton" class="purchase-button" type="button" onclick="handlePurchaseButtonAction(event)">購入</button>
-            <div id="promptLabel">SAGIChat</div>
-            <div id="bankDepositPanel" class="bank-deposit-panel">
-                <div class="bank-info-text">
-                    大手前銀行法円坂支店<br>
-                    普通口座<br>
-                    口座番号 1234567<br>
-                    口座名義 〇〇 〇〇
-                </div>
-                <button id="bankDepositButton" class="bank-deposit-button" type="button">500万円 入金</button>
-            </div>
-        </div>
-        <button id="closeButton">ブラウザを閉じる</button>
-    </div>
-
-    <script>
-        let balance = 0;
-        let totalDeposit = 0;
-        let totalWithdraw = 0;
-        let step = 0;
-        let requiredDepositAmount = 50000; // 初期の入金額
-        let visible = true;
-        let arrowInterval = null;
-        let kaituke =0;
-        let nyuukinn =0;
-        let pageNumber = 1;
-        let showPurchaseUi = false;
-        let nameoffund = "SAGIChat";
-        let depositButtonLabel = "500万円 入金";
-        let startPrice = 100000;
-        let minFinalClose = 150000;
-        let sendtext = "教えていただいたSAGIChatで、早速5万円の利益が出ました!";
-        let isClosing = false;
-
-        function showPage(pageId) {
-            const pages = document.querySelectorAll('.container');
-            pages.forEach(page => page.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-
-            const arrow = document.getElementById('arrow');
-            if (pageId === 'page2') {
-                if (arrowInterval !== null) {
-                    clearInterval(arrowInterval);
-                    arrowInterval = null;
-                }
-                arrow.style.opacity = '0';
-            }
-        }
-        function numberchange(){
-            const urlParams = new URLSearchParams(window.location.search);
-            const rawPageNumber = urlParams.get('number');
-            pageNumber = parseInt(rawPageNumber, 10) || 1;
-            switch (pageNumber) {
-              case 1:
-                kaituke =10;
-                nameoffund = "SAGIChat";
-                startPrice = 100000;
-                minFinalClose = 150000;
-                sendtext = "教えていただいたSAGIChatで、早速5万円の利益が出ました!";
-                break;
-
-              case 2:
-                kaituke =500;
-                nyuukinn =500;
-                nameoffund = "USO-X";
-                startPrice = 5000000;
-                minFinalClose = 8000000;
-                sendtext = "(USO-Xの価格がすごい勢いで上昇している!)";
-                break;
-
-              case 3:
-                kaituke =500;
-                nyuukinn =500;
-                nameoffund = "USO-X";
-                startPrice = 13000000;
-                minFinalClose = 25000000;
-                sendtext = "(おーっ、すごい利益が出ているぞ‼)\n(一旦、利益を確定して現金化しよう)\n先生、利益の払い戻しをしたいのですが。";
-                break;
-
-              case 4:
-                nyuukinn =95;
-                sendtext = "95万円、入金しました。\n出金はまだですか？";
-                break;
-            }
-            showPurchaseUi = pageNumber === 1;
-            depositButtonLabel = nyuukinn + "万円 入金";
-            updateDepositButtonLabel();
-        }
-
-        function updateDepositButtonLabel() {
-            const button = document.getElementById('bankDepositButton');
-            if (button) {
-                button.textContent = depositButtonLabel;
-            }
-        }
-
-        function updateActionUI() {
-            const promptCanvas = document.getElementById('promptCanvas');
-            const promptLabel = document.getElementById('promptLabel');
-            const bankDepositPanel = document.getElementById('bankDepositPanel');
-            const purchaseButton = document.getElementById('purchaseButton');
-
-            if (!promptCanvas || !promptLabel || !bankDepositPanel) return;
-
-            if (pageNumber === 1 || showPurchaseUi) {
-                promptCanvas.style.display = 'block';
-                promptLabel.style.display = 'block';
-                bankDepositPanel.style.display = 'none';
-                drawPromptCanvas();
-                updatePurchaseButtonLayout();
-                if (purchaseButton) {
-                    purchaseButton.style.display = 'flex';
-                }
-            } else {
-                promptCanvas.style.display = 'none';
-                promptLabel.style.display = 'none';
-                bankDepositPanel.style.display = 'flex';
-                if (purchaseButton) {
-                    purchaseButton.style.display = 'none';
-                }
-                renderBankDepositPanel();
-            }
-        }
-
-        function handleBankDepositButtonClick() {
-            if (pageNumber === 4) {
-                closeBrowser();
-                return;
-            }
-
-            showPurchaseUi = true;
-            updateActionUI();
-        }
-
-        function confirmDeposit() {
-            // const amountInput = document.getElementById('amount');
-            // const amount = parseFloat(amountInput.value);
-            // if (isNaN(amount) || amount <= 0 || amount !== requiredDepositAmount) {
-            //     alert(`有効な金額(${requiredDepositAmount}円)を入力してください`);
-            //     return;
-            // }
-
-            // if (confirm(`本当に${amount.toLocaleString()}円を入金しますか？`)) {
-            if (confirm(`本当に10万円を入金しますか？`)) {
-                deposit();
-            }
-        }
-
-        function deposit() {
-            // const amountInput = document.getElementById('amount');
-            // const amount = parseFloat(amountInput.value);
-            amount = 100000; // 固定で10万円に設定
-            balance += amount;
-            totalDeposit += amount;
-            updateBalance();
-            // amountInput.value = ''; // Reset input field
-            showPage('page1');
-            disableButtons();
-            startChart(amount);
-        }
-
-        function confirmWithdraw() {
-            showPage('page1');
-        }
-
-        function displayFreezeMessage() {
-            const message = document.getElementById('freezeMessage');
-            message.style.display = 'block';
-        }
-
-        function updateBalance() {
-            document.getElementById('balance').innerText = balance.toLocaleString(undefined, { minimumFractionDigits: 2 });
-            document.getElementById('totalDeposit').innerText = totalDeposit.toLocaleString(undefined, { minimumFractionDigits: 2 });
-            document.getElementById('totalWithdraw').innerText = totalWithdraw.toLocaleString(undefined, { minimumFractionDigits: 2 });
-
-            // Check conditions and redirect if necessary
-        }
-
-        function disableButtons() {
-            document.getElementById('depositBtn').disabled = true;
-            document.getElementById('withdrawBtn').disabled = true;
-        }
-
-        function enableButtons() {
-            document.getElementById('depositBtn').disabled = false;
-            document.getElementById('withdrawBtn').disabled = false;
-        }
-
-function startChart(depositAmount) {
-    disableButtons();
-
-
-    const candles = generateCandles(60, startPrice, minFinalClose);
-
-    drawCandlestickAnimated(candles);
-
-    // アニメーション終了後に反映
-    setTimeout(() => {
-        const last = candles[candles.length - 1];
-
-        balance = last.close;
-
-        document.getElementById('currentAmount').innerText =
-            `現在の金額: ${balance.toLocaleString()} 円`;
-
-        const rate = ((balance / totalDeposit) * 100 - 100).toFixed(2);
-        document.getElementById('rateChange').innerText =
-            `損益率: ${rate} %`;
-
-        updateBalance();
-        enableButtons();
-        nextStep();
-
-    }, 1200); // アニメーション時間に合わせる
-}
-        function nextStep() {
-            step++;
-            console.log(`Current step: ${step}`);
-            const instructionMessage = document.getElementById('instructionMessage');
-            instructionMessage.style.display = 'block';
-            if (step === 1) {
-                instructionMessage.innerText = "口座に50,000円入金してください。";
-                requiredDepositAmount = 50000;
-                disableWithdrawButton();
-            } else if (step === 2) {
-                setTimeout(() => {
-                    arrow(); // Start arrow animation
-                    instructionMessage.innerText = "口座から150,000円を出金してください。";
-                    disableDepositButton();
-                }, 500);
-            } else if (step === 3) {
-                setTimeout(() => {
-                    instructionMessage.innerText = "次は、700,000円入金してください。";
-                    requiredDepositAmount = 700000;
-                    disableWithdrawButton();
-                }, 500);
-            } else if (step === 4) {
-                setTimeout(() => {
-                    arrow(); // Start arrow animation
-                    instructionMessage.innerText = "口座から1,000,000円を出金してください。";
-                    disableDepositButton();
-                }, 500);
-            }
-        }
-
-        function disableDepositButton() {
-            document.getElementById('depositBtn').disabled = true;
-            document.getElementById('withdrawBtn').disabled = false;
-        }
-
-        function disableWithdrawButton() {
-            document.getElementById('depositBtn').disabled = false;
-            document.getElementById('withdrawBtn').disabled = true;
         }
 
         function prepareCanvas(canvas) {
@@ -574,8 +164,7 @@ function startChart(depositAmount) {
             const gap = Math.max(12, Math.min(20, w * 0.03));
             const buttonH = Math.max(44, Math.min(56, h * 0.12));
             const buttonW = Math.max(92, Math.min(140, (w - gap * 2) / 3));
-            const totalWidth = buttonW * 3 + gap * 2;
-            const startX = Math.max(0, (w - totalWidth) / 2);
+            const startX = Math.max(0, (w - buttonW * 3 - gap * 2) / 2);
             const buttonY = h / 2 + 25;
             const rightButtonX = startX + buttonW * 2 + gap * 2;
             return { buttonW, buttonH, gap, startX, buttonY, rightButtonX };
@@ -583,25 +172,34 @@ function startChart(depositAmount) {
 
         function updatePurchaseButtonLayout() {
             const button = document.getElementById('purchaseButton');
-            const canvas = document.getElementById('promptCanvas');
-            if (!button || !canvas) return;
+            const chartContainer = document.getElementById('chartContainer');
+            if (!button || !chartContainer) return;
 
-            const container = document.getElementById('chartContainer');
-            const w = container ? container.offsetWidth : canvas.offsetWidth;
-            const h = container ? container.offsetHeight : canvas.offsetHeight;
-            const { buttonW, buttonH, buttonY, rightButtonX } = getPromptButtonLayout(w, h);
+            const w = chartContainer.offsetWidth;
+            const h = chartContainer.offsetHeight;
+            const { buttonW, buttonH, rightButtonX, buttonY } = getPromptButtonLayout(w, h);
 
             button.style.width = `${buttonW}px`;
             button.style.height = `${buttonH}px`;
             button.style.left = `${rightButtonX}px`;
             button.style.top = `${buttonY}px`;
             button.style.fontSize = `${Math.max(16, Math.min(24, w * 0.06))}px`;
+
+            const promptImage = document.getElementById('promptImage');
+            if (promptImage) {
+                promptImage.style.display = 'block';
+                promptImage.style.left = `${rightButtonX + buttonW / 2}px`;
+                promptImage.style.top = `${buttonY + buttonH + 10}px`;
+                promptImage.style.transform = 'translateX(-50%) rotate(180deg)';
+            }
         }
 
         function drawPromptCanvas() {
             const canvas = document.getElementById('promptCanvas');
+            const promptLabel = document.getElementById('promptLabel');
             const { ctx, width: w, height: h } = prepareCanvas(canvas);
             ctx.clearRect(0, 0, w, h);
+
             ctx.fillStyle = 'rgba(2, 7, 43, 0.9)';
             ctx.fillRect(0, 0, w, h);
 
@@ -609,11 +207,10 @@ function startChart(depositAmount) {
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.font = `${Math.max(22, Math.min(34, w * 0.08))}px "Helvetica Neue", Arial, sans-serif`;
-            ctx.fillText('買付可能額' + kaituke + '万円', w / 2, h / 2 - 20);
+            ctx.fillText('買付可能額 10万円', w / 2, h / 2 - 20);
 
             const { buttonW, buttonH, gap, startX, buttonY, rightButtonX } = getPromptButtonLayout(w, h);
-            const leftBoxX = startX;
-            const centerBoxX = startX + buttonW + gap;
+            const middleBoxX = startX + buttonW + gap;
 
             const drawRoundedRect = (x, y, width, height, radius) => {
                 const r = Math.min(radius, width / 2, height / 2);
@@ -627,103 +224,48 @@ function startChart(depositAmount) {
             };
 
             ctx.fillStyle = '#4caf50';
-            drawRoundedRect(centerBoxX, buttonY, buttonW, buttonH, 14);
+            drawRoundedRect(middleBoxX, buttonY, buttonW, buttonH, 14);
             ctx.fill();
             ctx.fillStyle = '#ffffff';
             ctx.font = `${Math.max(16, Math.min(24, w * 0.06))}px "Helvetica Neue", Arial, sans-serif`;
-            ctx.fillText(kaituke*10000 + '円', centerBoxX + buttonW / 2, buttonY + buttonH / 2 + 2);
+            ctx.fillText('100,000円', middleBoxX + buttonW / 2, buttonY + buttonH / 2 + 2);
 
-            ctx.fillStyle = '#4caf50';
-            drawRoundedRect(rightButtonX, buttonY, buttonW, buttonH, 14);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('購入', rightButtonX + buttonW / 2, buttonY + buttonH / 2 + 2);
-
-            const promptLabel = document.getElementById('promptLabel');
             if (promptLabel) {
                 promptLabel.style.display = 'block';
-                promptLabel.style.left = `${leftBoxX + buttonW / 2}px`;
+                promptLabel.style.left = `${startX + buttonW / 2}px`;
                 promptLabel.style.top = `${buttonY + buttonH / 2 + 2}px`;
                 promptLabel.style.transform = 'translate(-50%, -50%)';
-                promptLabel.style.fontSize = `${Math.max(16, Math.min(24, w * 0.06))}px`;
-                promptLabel.textContent = nameoffund;
+                promptLabel.textContent = 'SAGIChat';
             }
-        }
-
-        function handlePromptCanvasClick(event) {
-            const canvas = document.getElementById('promptCanvas');
-            const rect = canvas.getBoundingClientRect();
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-            const w = canvas.width;
-            const h = canvas.height;
-            const { buttonW, buttonH, gap, startX, buttonY, rightButtonX: purchaseButtonX } = getPromptButtonLayout(w, h);
-
-            if (x >= purchaseButtonX && x <= purchaseButtonX + buttonW && y >= buttonY && y <= buttonY + buttonH) {
-                startPurchase();
-            }
-        }
-
-        function renderBankDepositPanel() {
-            const panel = document.getElementById('bankDepositPanel');
-            const button = document.getElementById('bankDepositButton');
-            if (!panel || !button) return;
-
-            const container = document.getElementById('chartContainer');
-            const w = container ? container.offsetWidth : window.innerWidth;
-            const h = container ? container.offsetHeight : 400;
-            const buttonW = Math.max(120, w * 0.2);
-            const buttonH = Math.max(48, h * 0.12);
-            const fontSize = Math.max(16, Math.min(24, w * 0.06));
-            const textSize = Math.max(18, Math.min(28, w * 0.07));
-
-            button.style.width = `${buttonW}px`;
-            button.style.height = `${buttonH}px`;
-            button.style.fontSize = `${fontSize}px`;
-            const infoText = panel.querySelector('.bank-info-text');
-            if (infoText) {
-                infoText.style.fontSize = `${textSize}px`;
-            }
-            panel.style.display = 'flex';
         }
 
         function handlePurchaseButtonAction(event) {
-            if (event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
+            event.preventDefault();
+            event.stopPropagation();
             startPurchase();
         }
 
         function startPurchase() {
             const promptCanvas = document.getElementById('promptCanvas');
             const promptLabel = document.getElementById('promptLabel');
-            const bankDepositPanel = document.getElementById('bankDepositPanel');
             const purchaseButton = document.getElementById('purchaseButton');
             const chartTitle = document.getElementById('chartTitle');
             const currentStockPrice = document.getElementById('currentStockPrice');
-            promptCanvas.style.display = 'none';
-            promptLabel.style.display = 'none';
-            if (bankDepositPanel) {
-                bankDepositPanel.style.display = 'none';
-            }
-            if (purchaseButton) {
-                purchaseButton.style.display = 'none';
-            }
-            if (chartTitle) {
-                chartTitle.style.display = 'block';
-            }
-            if (currentStockPrice) {
-                currentStockPrice.style.display = 'block';
-            }
+            const closeButton = document.getElementById('closeButton');
+
+            if (promptCanvas) promptCanvas.style.display = 'none';
+            if (promptLabel) promptLabel.style.display = 'none';
+            if (purchaseButton) purchaseButton.style.display = 'none';
+            const promptImage = document.getElementById('promptImage');
+            if (promptImage) promptImage.style.display = 'none';
+            if (chartTitle) chartTitle.style.display = 'block';
+            if (currentStockPrice) currentStockPrice.style.display = 'block';
 
             const initialCandles = generateCandles(60, startPrice, minFinalClose);
             drawCandlestickAnimated(initialCandles, () => {
-                const last = initialCandles[initialCandles.length - 1];
-                balance = last.close;
-                totalDeposit = balance;
-                totalWithdraw = 0;
-                document.getElementById('closeButton').style.display = 'inline-block';
+                if (closeButton) {
+                    closeButton.style.display = 'inline-block';
+                }
             });
         }
 
@@ -731,174 +273,147 @@ function startChart(depositAmount) {
             sendContactMessageAndClose();
         }
 
+        function generateCandles(count, startPrice, minFinalClose = null) {
+            const candles = [];
+            let price = startPrice;
+
+            for (let i = 0; i < count; i++) {
+                const isFinalBoost = i > count - 6;
+                let change;
+
+                if (minFinalClose) {
+                    const remaining = count - i;
+                    const requiredRise = Math.max(0, (minFinalClose - price) / remaining);
+                    const zigzag = (i % 2 === 0 ? 0.03 : -0.025);
+                    const noise = (Math.random() - 0.5) * 0.08;
+
+                    if (isFinalBoost) {
+                        change = Math.abs(price * (0.02 + Math.random() * 0.04));
+                    } else {
+                        change = price * (requiredRise / price + zigzag + noise);
+                    }
+                } else {
+                    const trend = Math.sin(i / 4) * 0.015;
+                    const noise = (Math.random() - 0.5) * 0.03;
+                    change = price * (trend + noise);
+                }
+
+                const open = price;
+                const close = Math.max(1, open + change);
+                const high = Math.max(open, close) + Math.random() * price * 0.02;
+                const low = Math.min(open, close) - Math.random() * price * 0.02;
+
+                candles.push({ open, high, low, close });
+                price = close;
+            }
+
+            return candles;
+        }
+
+        function drawCandlestickAnimated(candles, onComplete = null) {
+            const canvas = document.getElementById('chart');
+            const { ctx, width: w, height: h } = prepareCanvas(canvas);
+            const padding = 30;
+            const prices = candles.flatMap(c => [c.high, c.low]);
+            const max = Math.max(...prices);
+            const min = Math.min(...prices);
+            const candleWidth = (w - padding * 2) / candles.length;
+            const priceToY = (p) => h - padding - ((p - min) / (max - min)) * (h - padding * 2);
+            let index = 0;
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.strokeStyle = '#eee';
+                for (let i = 0; i < 5; i++) {
+                    const y = padding + ((h - padding * 2) / 4) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(padding, y);
+                    ctx.lineTo(w - padding, y);
+                    ctx.stroke();
+                }
+
+                for (let i = 0; i <= index; i++) {
+                    const c = candles[i];
+                    const x = padding + i * candleWidth + candleWidth / 2;
+                    const openY = priceToY(c.open);
+                    const closeY = priceToY(c.close);
+                    const highY = priceToY(c.high);
+                    const lowY = priceToY(c.low);
+                    const up = c.close >= c.open;
+                    ctx.strokeStyle = up ? '#00c853' : '#d50000';
+                    ctx.fillStyle = up ? '#00c853' : '#d50000';
+
+                    ctx.beginPath();
+                    ctx.moveTo(x, highY);
+                    ctx.lineTo(x, lowY);
+                    ctx.stroke();
+
+                    const bodyTop = Math.min(openY, closeY);
+                    const bodyHeight = Math.max(Math.abs(openY - closeY), 2);
+                    ctx.fillRect(x - candleWidth * 0.3, bodyTop, candleWidth * 0.6, bodyHeight);
+                }
+
+                const current = candles[index].close;
+                const currentStockPrice = document.getElementById('currentStockPrice');
+                if (currentStockPrice) {
+                    currentStockPrice.innerText = `現在の価格: ${current.toLocaleString()} 円`;
+                }
+
+                if (index < candles.length - 1) {
+                    index++;
+                    requestAnimationFrame(draw);
+                } else if (typeof onComplete === 'function') {
+                    onComplete();
+                }
+            }
+
+            draw();
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            numberchange();
-            updateActionUI();
-            document.getElementById('promptCanvas').addEventListener('click', handlePromptCanvasClick);
+            liff.init({ liffId: "2010930269-efan9R7w" })
+                .catch(err => console.error('LIFF 初期化エラー:', err));
+
+            document.getElementById('promptCanvas').style.display = 'block';
+            document.getElementById('promptLabel').style.display = 'block';
+            document.getElementById('purchaseButton').style.display = 'flex';
+            document.getElementById('closeButton').style.display = 'none';
+            document.getElementById('chartTitle').style.display = 'none';
+            document.getElementById('currentStockPrice').style.display = 'none';
+
+            drawPromptCanvas();
+            updatePurchaseButtonLayout();
+
             const purchaseButton = document.getElementById('purchaseButton');
             if (purchaseButton) {
                 purchaseButton.addEventListener('click', handlePurchaseButtonAction);
-                purchaseButton.addEventListener('touchend', handlePurchaseButtonAction, { passive: false });
-                purchaseButton.addEventListener('pointerup', handlePurchaseButtonAction);
             }
-            document.getElementById('bankDepositButton').addEventListener('click', handleBankDepositButtonClick);
-            updateDepositButtonLabel();
-            const chartTitle = document.getElementById('chartTitle');
-            const currentStockPrice = document.getElementById('currentStockPrice');
-            if (chartTitle) {
-                chartTitle.style.display = 'none';
+
+            const closeButton = document.getElementById('closeButton');
+            if (closeButton) {
+                closeButton.addEventListener('click', closeBrowser);
             }
-            if (currentStockPrice) {
-                currentStockPrice.style.display = 'none';
-            }
+
             window.addEventListener('resize', () => {
-                if (pageNumber === 1 || showPurchaseUi) {
-                    drawPromptCanvas();
-                    updatePurchaseButtonLayout();
-                } else {
-                    renderBankDepositPanel();
-                }
+                drawPromptCanvas();
+                updatePurchaseButtonLayout();
             });
         });
-        // ===== ローソク足データ生成 =====
-function generateCandles(count, startPrice, minFinalClose = null) {
-    const candles = [];
-    let price = startPrice;
-
-    for (let i = 0; i < count; i++) {
-        const isFinalBoost = i > count - 6;
-        let change;
-
-        if (minFinalClose) {
-            const remaining = count - i;
-            const requiredRise = Math.max(0, (minFinalClose - price) / remaining);
-            const zigzag = (i % 2 === 0 ? 0.03 : -0.025);
-            const noise = (Math.random() - 0.5) * 0.08;
-
-            if (isFinalBoost) {
-                change = Math.abs(price * (0.02 + Math.random() * 0.04));
-            } else {
-                change = price * (requiredRise / price + zigzag + noise);
-            }
-        } else {
-            // trend: ローソク足が上昇・下降を繰り返す滑らかな波形
-            // noise: 価格のランダム変動の幅
-            // これらを合成して、自然な価格変化を作っています。
-            const trend = Math.sin(i / 4) * 0.015;
-            const noise = (Math.random() - 0.5) * 0.03;
-            change = price * (trend + noise);
-        }
-
-        const open = price;
-        const close = Math.max(1, open + change);
-
-        const high = Math.max(open, close) + Math.random() * price * 0.02;
-        const low = Math.min(open, close) - Math.random() * price * 0.02;
-
-        candles.push({ open, high, low, close });
-        price = close;
-    }
-
-    return candles;
-}
-function arrow(){
-    const arrow = document.getElementById("arrow");
-    if (arrowInterval !== null) {
-        clearInterval(arrowInterval);
-    }
-    visible = true;
-    arrow.style.opacity = '1';
-
-    arrowInterval = setInterval(() => {
-        visible = !visible;
-
-        if (visible) {
-            arrow.style.opacity = '1';
-        } else {
-            arrow.style.opacity = '0';
-        }
-    }, 500);
-}
-// ===== 描画 =====
-function drawCandlestickAnimated(candles, onComplete = null) {
-    const canvas = document.getElementById('chart');
-    const { ctx, width: w, height: h } = prepareCanvas(canvas);
-
-    const padding = 30;
-
-    const prices = candles.flatMap(c => [c.high, c.low]);
-    const max = Math.max(...prices);
-    const min = Math.min(...prices);
-
-    const candleWidth = (w - padding * 2) / candles.length;
-
-    const priceToY = (p) =>
-        h - padding - ((p - min) / (max - min)) * (h - padding * 2);
-
-    let index = 0;
-
-    function draw() {
-        ctx.clearRect(0, 0, w, h);
-
-        // グリッド
-        ctx.strokeStyle = '#eee';
-        for (let i = 0; i < 5; i++) {
-            const y = padding + ((h - padding * 2) / 4) * i;
-            ctx.beginPath();
-            ctx.moveTo(padding, y);
-            ctx.lineTo(w - padding, y);
-            ctx.stroke();
-        }
-
-        // 👇 ここがアニメーションの本体
-        for (let i = 0; i <= index; i++) {
-            const c = candles[i];
-
-            const x = padding + i * candleWidth + candleWidth / 2;
-
-            const openY = priceToY(c.open);
-            const closeY = priceToY(c.close);
-            const highY = priceToY(c.high);
-            const lowY = priceToY(c.low);
-
-            const up = c.close >= c.open;
-
-            ctx.strokeStyle = up ? '#00c853' : '#d50000';
-            ctx.fillStyle = up ? '#00c853' : '#d50000';
-
-            // ヒゲ
-            ctx.beginPath();
-            ctx.moveTo(x, highY);
-            ctx.lineTo(x, lowY);
-            ctx.stroke();
-
-            // 実体
-            const bodyTop = Math.min(openY, closeY);
-            const bodyHeight = Math.max(Math.abs(openY - closeY), 2);
-
-            ctx.fillRect(
-                x - candleWidth * 0.3,
-                bodyTop,
-                candleWidth * 0.6,
-                bodyHeight
-            );
-        }
-
-        // 現在価格更新
-        const current = candles[index].close;
-        document.getElementById('currentStockPrice').innerText =
-            `現在の価格: ${current.toLocaleString()} 円`;
-
-        if (index < candles.length - 1) {
-            index++;
-            requestAnimationFrame(draw);
-        } else if (typeof onComplete === 'function') {
-            onComplete();
-        }
-    }
-
-    draw();
-}
     </script>
+</head>
+<body>
+    <div class="container">
+        <h1 id="chartTitle">チャート</h1>
+        <div id="chartContainer">
+            <div id="currentStockPrice">現在の１株当たりの金額: 0 円</div>
+            <canvas id="chart"></canvas>
+            <canvas id="promptCanvas"></canvas>
+            <div id="promptLabel">SAGIChat</div>
+            <button id="purchaseButton" class="purchase-button" type="button">購入</button>
+            <img id="promptImage" src="img/arrow.png" alt="購入案内画像">
+        </div>
+        <button id="closeButton" type="button">ブラウザを閉じる</button>
+    </div>
 </body>
 </html>
